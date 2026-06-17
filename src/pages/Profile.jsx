@@ -13,6 +13,7 @@ const Profile = () => {
   const [updateMessage, setUpdateMessage] = useState('');
   const [updateError, setUpdateError] = useState('');
   const [updateLoading, setUpdateLoading] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const [oldPassword, setOldPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -50,6 +51,10 @@ const Profile = () => {
       });
       setUpdateMessage(res.data.message);
       setUser(res.data.data);
+      setTimeout(() => {
+        setIsModalOpen(false);
+        setUpdateMessage('');
+      }, 1500);
     } catch (err) {
       setUpdateError(err.response?.data?.message || 'Error updating profile');
     }
@@ -93,56 +98,97 @@ const Profile = () => {
       <div className="glass-container">
         <h2>Your Profile</h2>
         
-        <h3 style={{ marginBottom: '1rem' }}>Update Profile Information</h3>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '2rem', marginBottom: '2rem', padding: '1.5rem', background: 'rgba(0,0,0,0.2)', borderRadius: '12px' }}>
+          <div style={{
+            width: '120px', height: '120px', borderRadius: '50%', overflow: 'hidden', 
+            background: 'rgba(255,255,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center'
+          }}>
+            {user?.profilePicture ? (
+              <img src={`${BACKEND_URL}${user.profilePicture}`} alt="Profile" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            ) : (
+              <span style={{ fontSize: '3rem', color: '#fff' }}>{user?.name?.charAt(0)?.toUpperCase()}</span>
+            )}
+          </div>
+          <div>
+            <h3 style={{ margin: '0 0 0.5rem 0' }}>{user?.name}</h3>
+            <p style={{ margin: '0 0 1rem 0', opacity: 0.8 }}>{user?.email}</p>
+            <button onClick={() => setIsModalOpen(true)} className="btn" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }}>
+              Edit Profile
+            </button>
+          </div>
+        </div>
 
-        {updateMessage && <div className="alert alert-success">{updateMessage}</div>}
-        {updateError && <div className="alert alert-error">{updateError}</div>}
+        {isModalOpen && (
+          <div style={{
+            position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
+            background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+            zIndex: 1000, backdropFilter: 'blur(4px)'
+          }}>
+            <div className="glass-container" style={{ width: '90%', maxWidth: '500px', position: 'relative' }}>
+              <button 
+                onClick={() => setIsModalOpen(false)} 
+                style={{ position: 'absolute', top: '1rem', right: '1rem', background: 'none', border: 'none', color: '#fff', fontSize: '1.5rem', cursor: 'pointer' }}
+              >
+                &times;
+              </button>
+              <h3 style={{ marginBottom: '1rem' }}>Update Profile Information</h3>
 
-        <form onSubmit={handleProfileUpdate} style={{ marginBottom: '2rem' }}>
-          <div className="form-group" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <div style={{
-              width: '100px', height: '100px', borderRadius: '50%', overflow: 'hidden', 
-              background: 'rgba(0,0,0,0.2)', marginBottom: '1rem',
-              display: 'flex', alignItems: 'center', justifyContent: 'center'
-            }}>
-              {profilePicPreview ? (
-                <img src={profilePicPreview} alt="Profile Preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-              ) : (
-                <span style={{ fontSize: '2rem', color: '#fff' }}>{name?.charAt(0)?.toUpperCase()}</span>
-              )}
+              {updateMessage && <div className="alert alert-success">{updateMessage}</div>}
+              {updateError && <div className="alert alert-error">{updateError}</div>}
+
+              <form onSubmit={handleProfileUpdate}>
+                <div className="form-group" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                  <div style={{
+                    width: '100px', height: '100px', borderRadius: '50%', overflow: 'hidden', 
+                    background: 'rgba(0,0,0,0.2)', marginBottom: '1rem',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center'
+                  }}>
+                    {profilePicPreview ? (
+                      <img src={profilePicPreview} alt="Profile Preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    ) : (
+                      <span style={{ fontSize: '2rem', color: '#fff' }}>{name?.charAt(0)?.toUpperCase()}</span>
+                    )}
+                  </div>
+                  <label className="btn" style={{ cursor: 'pointer', padding: '0.5rem 1rem', fontSize: '0.9rem' }}>
+                    Change Picture
+                    <input type="file" accept="image/*" style={{ display: 'none' }} onChange={handleImageChange} />
+                  </label>
+                </div>
+
+                <div className="form-group">
+                  <label>Name</label>
+                  <input
+                    type="text"
+                    className="form-input"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    required
+                  />
+                </div>
+                
+                <div className="form-group">
+                  <label>Email (cannot be changed)</label>
+                  <input
+                    type="email"
+                    className="form-input"
+                    value={user?.email || ''}
+                    disabled
+                    style={{ opacity: 0.7, cursor: 'not-allowed' }}
+                  />
+                </div>
+
+                <div style={{ display: 'flex', gap: '1rem', marginTop: '2rem' }}>
+                  <button type="submit" className="btn" disabled={updateLoading} style={{ flex: 1 }}>
+                    {updateLoading ? 'Updating...' : 'Save Changes'}
+                  </button>
+                  <button type="button" className="btn" onClick={() => setIsModalOpen(false)} style={{ flex: 1, background: 'rgba(255,255,255,0.1)' }}>
+                    Cancel
+                  </button>
+                </div>
+              </form>
             </div>
-            <label className="btn" style={{ cursor: 'pointer', padding: '0.5rem 1rem', fontSize: '0.9rem' }}>
-              Change Picture
-              <input type="file" accept="image/*" style={{ display: 'none' }} onChange={handleImageChange} />
-            </label>
           </div>
-
-          <div className="form-group">
-            <label>Name</label>
-            <input
-              type="text"
-              className="form-input"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-            />
-          </div>
-          
-          <div className="form-group">
-            <label>Email (cannot be changed)</label>
-            <input
-              type="email"
-              className="form-input"
-              value={user?.email || ''}
-              disabled
-              style={{ opacity: 0.7, cursor: 'not-allowed' }}
-            />
-          </div>
-
-          <button type="submit" className="btn" disabled={updateLoading}>
-            {updateLoading ? 'Updating...' : 'Update Profile'}
-          </button>
-        </form>
+        )}
 
         <hr style={{ border: 'none', borderTop: '1px solid var(--glass-border)', margin: '1.5rem 0' }} />
 
