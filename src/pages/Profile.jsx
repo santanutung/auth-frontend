@@ -95,12 +95,12 @@ const Profile = () => {
 
   return (
     <main>
-      <div className="glass-container">
+      <div className="glass-container" style={{ maxWidth: '600px' }}>
         <h2>Your Profile</h2>
         
         <div style={{ display: 'flex', alignItems: 'center', gap: '2rem', marginBottom: '2rem', padding: '1.5rem', background: 'rgba(0,0,0,0.2)', borderRadius: '12px' }}>
           <div style={{
-            width: '120px', height: '120px', borderRadius: '50%', overflow: 'hidden', 
+            width: '120px', height: '120px', flexShrink: 0, borderRadius: '50%', overflow: 'hidden', 
             background: 'rgba(255,255,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center'
           }}>
             {user?.profilePicture ? (
@@ -109,10 +109,10 @@ const Profile = () => {
               <span style={{ fontSize: '3rem', color: '#fff' }}>{user?.name?.charAt(0)?.toUpperCase()}</span>
             )}
           </div>
-          <div>
-            <h3 style={{ margin: '0 0 0.5rem 0' }}>{user?.name}</h3>
-            <p style={{ margin: '0 0 1rem 0', opacity: 0.8 }}>{user?.email}</p>
-            <button onClick={() => setIsModalOpen(true)} className="btn" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <h3 style={{ margin: '0 0 0.5rem 0', wordBreak: 'break-word' }}>{user?.name}</h3>
+            <p style={{ margin: '0 0 1rem 0', opacity: 0.8, wordBreak: 'break-all' }}>{user?.email}</p>
+            <button onClick={() => setIsModalOpen(true)} className="btn" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem', width: 'auto' }}>
               Edit Profile
             </button>
           </div>
@@ -139,7 +139,7 @@ const Profile = () => {
               <form onSubmit={handleProfileUpdate}>
                 <div className="form-group" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                   <div style={{
-                    width: '100px', height: '100px', borderRadius: '50%', overflow: 'hidden', 
+                    width: '100px', height: '100px', flexShrink: 0, borderRadius: '50%', overflow: 'hidden', 
                     background: 'rgba(0,0,0,0.2)', marginBottom: '1rem',
                     display: 'flex', alignItems: 'center', justifyContent: 'center'
                   }}>
