@@ -2,13 +2,67 @@ import React, { useState, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 
 const Profile = () => {
-  const { user, api } = useContext(AuthContext);
+  const { user, api, setUser } = useContext(AuthContext);
+  const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5001';
   
+  const [name, setName] = useState(user?.name || '');
+  const [profilePic, setProfilePic] = useState(null);
+  const [profilePicPreview, setProfilePicPreview] = useState(
+    user?.profilePicture ? `${BACKEND_URL}${user.profilePicture}` : ''
+  );
+  const [updateMessage, setUpdateMessage] = useState('');
+  const [updateError, setUpdateError] = useState('');
+  const [updateLoading, setUpdateLoading] = useState(false);
+
   const [oldPassword, setOldPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  // Update states if user loads late
+  React.useEffect(() => {
+    if (user) {
+      setName(user.name);
+      if (user.profilePicture) {
+        setProfilePicPreview(`${BACKEND_URL}${user.profilePicture}`);
+      }
+    }
+  }, [user]);
+
+  const handleProfileUpdate = async (e) => {
+    e.preventDefault();
+    setUpdateMessage('');
+    setUpdateError('');
+    setUpdateLoading(true);
+
+    const formData = new FormData();
+    formData.append('name', name);
+    if (profilePic) {
+      formData.append('profilePicture', profilePic);
+    }
+
+    try {
+      const res = await api.put('/users/profile', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      });
+      setUpdateMessage(res.data.message);
+      setUser(res.data.data);
+    } catch (err) {
+      setUpdateError(err.response?.data?.message || 'Error updating profile');
+    }
+    setUpdateLoading(false);
+  };
+
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setProfilePic(file);
+      setProfilePicPreview(URL.createObjectURL(file));
+    }
+  };
 
   const handlePasswordChange = async (e) => {
     e.preventDefault();
@@ -39,10 +93,56 @@ const Profile = () => {
       <div className="glass-container">
         <h2>Your Profile</h2>
         
-        <div style={{ marginBottom: '2rem', padding: '1rem', background: 'rgba(0,0,0,0.2)', borderRadius: '8px' }}>
-          <p><strong>Name:</strong> {user?.name}</p>
-          <p><strong>Email:</strong> {user?.email}</p>
-        </div>
+        <h3 style={{ marginBottom: '1rem' }}>Update Profile Information</h3>
+
+        {updateMessage && <div className="alert alert-success">{updateMessage}</div>}
+        {updateError && <div className="alert alert-error">{updateError}</div>}
+
+        <form onSubmit={handleProfileUpdate} style={{ marginBottom: '2rem' }}>
+          <div className="form-group" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+            <div style={{
+              width: '100px', height: '100px', borderRadius: '50%', overflow: 'hidden', 
+              background: 'rgba(0,0,0,0.2)', marginBottom: '1rem',
+              display: 'flex', alignItems: 'center', justifyContent: 'center'
+            }}>
+              {profilePicPreview ? (
+                <img src={profilePicPreview} alt="Profile Preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              ) : (
+                <span style={{ fontSize: '2rem', color: '#fff' }}>{name?.charAt(0)?.toUpperCase()}</span>
+              )}
+            </div>
+            <label className="btn" style={{ cursor: 'pointer', padding: '0.5rem 1rem', fontSize: '0.9rem' }}>
+              Change Picture
+              <input type="file" accept="image/*" style={{ display: 'none' }} onChange={handleImageChange} />
+            </label>
+          </div>
+
+          <div className="form-group">
+            <label>Name</label>
+            <input
+              type="text"
+              className="form-input"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+            />
+          </div>
+          
+          <div className="form-group">
+            <label>Email (cannot be changed)</label>
+            <input
+              type="email"
+              className="form-input"
+              value={user?.email || ''}
+              disabled
+              style={{ opacity: 0.7, cursor: 'not-allowed' }}
+            />
+          </div>
+
+          <button type="submit" className="btn" disabled={updateLoading}>
+            {updateLoading ? 'Updating...' : 'Update Profile'}
+          </button>
+        </form>
 
         <hr style={{ border: 'none', borderTop: '1px solid var(--glass-border)', margin: '1.5rem 0' }} />
 
