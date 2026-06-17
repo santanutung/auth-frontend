@@ -13,7 +13,7 @@ const ForgotPassword = () => {
     e.preventDefault();
     setMessage('');
     setError('');
-    
+
     if (!email) {
       return setError('Please enter your email');
     }
@@ -21,8 +21,7 @@ const ForgotPassword = () => {
     setLoading(true);
     try {
       const res = await api.post('/users/forgot-password', { email });
-      // The backend currently returns the token for testing purposes
-      setMessage(`Success! Reset token: ${res.data.resetToken} (In a real app, this would be emailed to you)`);
+      setMessage('An email has been sent to your address with instructions to reset your password.');
     } catch (err) {
       setError(err.response?.data?.message || 'Error requesting reset');
     }
@@ -34,7 +33,7 @@ const ForgotPassword = () => {
       <div className="glass-container">
         <h2>Forgot Password</h2>
         <p className="subtitle">Enter your email to receive a reset link</p>
-        
+
         {message && <div className="alert alert-success" style={{ wordBreak: 'break-all' }}>{message}</div>}
         {error && <div className="alert alert-error">{error}</div>}
 
@@ -58,9 +57,7 @@ const ForgotPassword = () => {
           <p>
             Remember your password? <Link to="/login">Sign in</Link>
           </p>
-          <p style={{ marginTop: '0.5rem' }}>
-            <Link to="/reset-password/REPLACE_WITH_TOKEN">Go to Reset Password Page (Test)</Link>
-          </p>
+
         </div>
       </div>
     </main>
