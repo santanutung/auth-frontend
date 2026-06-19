@@ -95,63 +95,52 @@ const Profile = () => {
 
   return (
     <main>
-      <div className="glass-container" style={{ maxWidth: '600px' }}>
+      <div className="glass-container profile-container">
         <h2>Your Profile</h2>
         
-        <div style={{ display: 'flex', alignItems: 'center', gap: '2rem', marginBottom: '2rem', padding: '1.5rem', background: 'rgba(0,0,0,0.2)', borderRadius: '12px' }}>
-          <div style={{
-            width: '120px', height: '120px', flexShrink: 0, borderRadius: '50%', overflow: 'hidden', 
-            background: 'rgba(255,255,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center'
-          }}>
+        <div className="profile-header">
+          <div className="profile-picture-container">
             {user?.profilePicture ? (
-              <img src={`${BACKEND_URL}${user.profilePicture}`} alt="Profile" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              <img src={`${BACKEND_URL}${user.profilePicture}`} alt="Profile" className="profile-picture" />
             ) : (
-              <span style={{ fontSize: '3rem', color: '#fff' }}>{user?.name?.charAt(0)?.toUpperCase()}</span>
+              <span className="profile-initial">{user?.name?.charAt(0)?.toUpperCase()}</span>
             )}
           </div>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <h3 style={{ margin: '0 0 0.5rem 0', wordBreak: 'break-word' }}>{user?.name}</h3>
-            <p style={{ margin: '0 0 1rem 0', opacity: 0.8, wordBreak: 'break-all' }}>{user?.email}</p>
-            <button onClick={() => setIsModalOpen(true)} className="btn" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem', width: 'auto' }}>
+          <div className="profile-info">
+            <h3 className="profile-name">{user?.name}</h3>
+            <p className="profile-email">{user?.email}</p>
+            <button onClick={() => setIsModalOpen(true)} className="btn btn-small">
               Edit Profile
             </button>
           </div>
         </div>
 
         {isModalOpen && (
-          <div style={{
-            position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
-            background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center',
-            zIndex: 1000, backdropFilter: 'blur(4px)'
-          }}>
-            <div className="glass-container" style={{ width: '90%', maxWidth: '500px', position: 'relative' }}>
+          <div className="modal-overlay">
+            <div className="glass-container modal-content">
               <button 
                 onClick={() => setIsModalOpen(false)} 
-                style={{ position: 'absolute', top: '1rem', right: '1rem', background: 'none', border: 'none', color: '#fff', fontSize: '1.5rem', cursor: 'pointer' }}
+                className="modal-close"
               >
                 &times;
               </button>
-              <h3 style={{ marginBottom: '1rem' }}>Update Profile Information</h3>
+              <h3 className="mb-1">Update Profile Information</h3>
 
               {updateMessage && <div className="alert alert-success">{updateMessage}</div>}
               {updateError && <div className="alert alert-error">{updateError}</div>}
 
               <form onSubmit={handleProfileUpdate}>
-                <div className="form-group" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                  <div style={{
-                    width: '100px', height: '100px', flexShrink: 0, borderRadius: '50%', overflow: 'hidden', 
-                    background: 'rgba(0,0,0,0.2)', marginBottom: '1rem',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center'
-                  }}>
+                <div className="form-group form-group-centered">
+                  <div className="profile-picture-container sm">
                     {profilePicPreview ? (
-                      <img src={profilePicPreview} alt="Profile Preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      <img src={profilePicPreview} alt="Profile Preview" className="profile-picture" />
                     ) : (
-                      <span style={{ fontSize: '2rem', color: '#fff' }}>{name?.charAt(0)?.toUpperCase()}</span>
+                      <span className="profile-initial sm">{name?.charAt(0)?.toUpperCase()}</span>
                     )}
                   </div>
-                  <label className="btn" style={{ cursor: 'pointer', padding: '0.5rem 1rem', fontSize: '0.9rem' }}>
+                  <label className="btn btn-small file-input-label">
                     Change Picture
-                    <input type="file" accept="image/*" style={{ display: 'none' }} onChange={handleImageChange} />
+                    <input type="file" accept="image/*" className="hidden-input" onChange={handleImageChange} />
                   </label>
                 </div>
 
@@ -170,18 +159,17 @@ const Profile = () => {
                   <label>Email (cannot be changed)</label>
                   <input
                     type="email"
-                    className="form-input"
+                    className="form-input input-disabled"
                     value={user?.email || ''}
                     disabled
-                    style={{ opacity: 0.7, cursor: 'not-allowed' }}
                   />
                 </div>
 
-                <div style={{ display: 'flex', gap: '1rem', marginTop: '2rem' }}>
-                  <button type="submit" className="btn" disabled={updateLoading} style={{ flex: 1 }}>
+                <div className="modal-actions">
+                  <button type="submit" className="btn flex-1" disabled={updateLoading}>
                     {updateLoading ? 'Updating...' : 'Save Changes'}
                   </button>
-                  <button type="button" className="btn" onClick={() => setIsModalOpen(false)} style={{ flex: 1, background: 'rgba(255,255,255,0.1)' }}>
+                  <button type="button" className="btn btn-secondary flex-1" onClick={() => setIsModalOpen(false)}>
                     Cancel
                   </button>
                 </div>
@@ -190,9 +178,9 @@ const Profile = () => {
           </div>
         )}
 
-        <hr style={{ border: 'none', borderTop: '1px solid var(--glass-border)', margin: '1.5rem 0' }} />
+        <hr className="divider" />
 
-        <h3 style={{ marginBottom: '1rem' }}>Change Password</h3>
+        <h3 className="mb-1">Change Password</h3>
         
         {message && <div className="alert alert-success">{message}</div>}
         {error && <div className="alert alert-error">{error}</div>}
